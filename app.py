@@ -32,7 +32,8 @@ def get_next_id():
 # Read operation
 @app.route("/")
 def get_transactions():
-    return render_template("transactions.html", transactions=transactions)
+    total = sum(t['amount'] for t in transactions)
+    return render_template("transactions.html", transactions=transactions, total_balance=total)
 
 # Create operation
 @app.route("/add", methods=["GET", "POST"])
@@ -89,7 +90,8 @@ def delete_transaction(transaction_id):
 @app.route("/category/<category>")
 def get_by_category(category):
     filtered_transactions = [t for t in transactions if t['category'] == category]
-    return render_template("transactions.html", transactions=filtered_transactions)
+    total = sum(t['amount'] for t in filtered_transactions)
+    return render_template("transactions.html", transactions=filtered_transactions, total_balance=total)
 
 # Search transactions by amount range
 @app.route("/search", methods=["GET", "POST"])
@@ -98,9 +100,16 @@ def search_transactions():
         min_amount = float(request.form['min_amount'])
         max_amount = float(request.form['max_amount'])
         filtered_transactions = [t for t in transactions if min_amount <= t['amount'] <= max_amount]
-        return render_template("transactions.html", transactions=filtered_transactions)
+        total = sum(t['amount'] for t in filtered_transactions)
+        return render_template("transactions.html", transactions=filtered_transactions, total_balance=total)
     
     return render_template("search.html")
+
+# Total balance route
+@app.route("/balance")
+def total_balance():
+    balance = sum(t['amount'] for t in transactions)
+    return f"Total Balance: {balance}"
 
 # Run the Flask app
 if __name__ == "__main__":
